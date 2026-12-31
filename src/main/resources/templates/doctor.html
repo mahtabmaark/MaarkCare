@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Doctor</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><b>MaarkCare · Doctor</b>
+  <form method="post" action="/logout"><input type="hidden" name="_csrf" th:value="${_csrf.token}"><button>Log out</button></form>
+</header>
+<main>
+  <p class="msg" th:if="${msg}" th:text="${msg}"></p>
+  <section><h2 th:text="${me.name}"></h2><p th:text="${me.email}"></p><p th:text="${me.specialty}"></p></section>
+  <section><h2>Working hours</h2>
+  <form method="post" action="/doctor/hours">
+    <input type="hidden" name="_csrf" th:value="${_csrf.token}">
+    <label>Start (0-23)<input type="number" name="start" min="0" max="23" th:value="${me.start_hour}" required></label>
+    <label>End (1-24)<input type="number" name="end" min="1" max="24" th:value="${me.end_hour}" required></label>
+    <button>Save hours</button>
+  </form>
+</section>
+  <section><h2>Your appointments</h2>
+    <p th:if="${#lists.isEmpty(appts)}">Nothing here yet.</p>
+    <div class="scroll"><table th:unless="${#lists.isEmpty(appts)}">
+      <tr><th>When</th><th>Patient</th><th>Reason</th><th>Status</th><th>Report</th></tr>
+      <tr th:each="a : ${appts}">
+        <td th:text="${#dates.format(a.slot,'dd MMM yyyy, HH:mm')}"></td>
+        <td th:text="${a.patient}"></td>
+        <td th:text="${a.reason}"></td>
+        <td th:text="${a.status}"></td>
+        <td>
+          <form th:if="${a.status != 'CANCELLED'}" method="post" action="/doctor/attend" enctype="multipart/form-data">
+            <input type="hidden" name="_csrf" th:value="${_csrf.token}">
+            <input type="hidden" name="id" th:value="${a.id}">
+            <textarea name="report" aria-label="Report" required maxlength="2000" th:text="${a.report}"></textarea>
+            <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png">
+            <button th:text="${a.status == 'BOOKED'} ? 'Complete visit' : 'Update report'"></button>
+          </form>
+          <a th:if="${a.file_type}" th:href="@{/report/{id}(id=${a.id})}">Download file</a>
+        </td>
+      </tr>
+    </table></div>
+  </section>
+</main>
+</body>
+</html>

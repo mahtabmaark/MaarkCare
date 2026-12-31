@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Welcome</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><b>MaarkCare · Welcome</b></header>
+<main>
+  <p class="msg" th:if="${msg}" th:text="${msg}"></p>
+  <p class="msg" th:if="${param.error}">Email or password is incorrect.</p>
+  <div class="cols">
+    <section><h2>Log in</h2>
+      <form method="post" action="/login">
+        <input type="hidden" name="_csrf" th:value="${_csrf.token}">
+        <label>Email<input name="email" type="email" required></label>
+        <label>Password<input name="password" type="password" required></label>
+        <button>Log in</button>
+      </form>
+    </section>
+    <section><h2>New patient? Sign up</h2>
+      <form method="post" action="/signup">
+        <input type="hidden" name="_csrf" th:value="${_csrf.token}">
+        <label>Full name<input name="name" required></label>
+        <label>Email<input name="email" type="email" autocomplete="off" required></label>
+        <label>Phone<input name="phone" type="tel" required></label>
+        <label>Password (8+ characters)<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+        <button>Create account</button>
+      </form>
+    </section>
+  </div>
+</main>
+</body>
+</html>

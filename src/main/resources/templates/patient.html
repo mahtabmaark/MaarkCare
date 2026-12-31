@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Patient</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><b>MaarkCare · Patient</b>
+  <form method="post" action="/logout"><input type="hidden" name="_csrf" th:value="${_csrf.token}"><button>Log out</button></form>
+</header>
+<main>
+  <p class="msg" th:if="${msg}" th:text="${msg}"></p>
+  <section><h2 th:text="${me.name}"></h2><p th:text="${me.email}"></p><p th:text="${me.phone}"></p></section>
+
+  <div class="cols">
+    <section><h2>Available doctors</h2>
+      <p th:if="${#lists.isEmpty(doctors)}">Nothing here yet.</p>
+      <div class="scroll"><table th:unless="${#lists.isEmpty(doctors)}">
+        <tr><th>Name</th><th>Specialty</th></tr>
+        <tr th:each="d : ${doctors}"><td th:text="${d.name}"></td><td th:text="${d.specialty}"></td></tr>
+      </table></div>
+    </section>
+    <section><h2>Book an appointment</h2>
+      <form method="post" action="/patient/book">
+        <input type="hidden" name="_csrf" th:value="${_csrf.token}">
+        <label>Doctor<select name="doctorId" required>
+          <option th:each="d : ${doctors}" th:value="${d.id}"
+                  th:text="${d.name + ' (' + d.specialty + ', ' + d.start_hour + ':00 - ' + d.end_hour + ':00)'}"></option>
+        </select></label>
+        <label>Date and time (:00 or :30)<input name="slot" type="datetime-local" step="1800" required></label>
+        <label>Reason for visit<input name="reason" maxlength="300" required></label>
+        <button>Book appointment</button>
+      </form>
+    </section>
+  </div>
+
+  <section><h2>Your appointments and reports</h2>
+    <p th:if="${#lists.isEmpty(appts)}">Nothing here yet.</p>
+    <div class="scroll"><table th:unless="${#lists.isEmpty(appts)}">
+      <tr><th>When</th><th>Doctor</th><th>Status</th><th>Report</th></tr>
+      <tr th:each="a : ${appts}">
+        <td th:text="${#dates.format(a.slot,'dd MMM yyyy, HH:mm')}"></td>
+        <td th:text="${a.doctor}"></td>
+        <td><span th:text="${a.status}"></span>
+          <form th:if="${a.status == 'BOOKED'}" method="post" action="/patient/cancel">
+            <input type="hidden" name="_csrf" th:value="${_csrf.token}">
+            <input type="hidden" name="id" th:value="${a.id}">
+            <button>Cancel</button>
+          </form></td>
+        <td><span th:text="${a.report}"></span>
+          <a th:if="${a.file_type}" th:href="@{/report/{id}(id=${a.id})}">Download file</a></td>
+      </tr>
+    </table></div>
+  </section>
+
+  <section><h2>Feedback</h2>
+    <form method="post" action="/patient/feedback">
+      <input type="hidden" name="_csrf" th:value="${_csrf.token}">
+      <label>Message<textarea name="message" required maxlength="500"></textarea></label>
+      <button>Send feedback</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>

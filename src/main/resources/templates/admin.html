@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><b>MaarkCare · Admin</b>
+  <form method="post" action="/logout"><input type="hidden" name="_csrf" th:value="${_csrf.token}"><button>Log out</button></form>
+</header>
+<main>
+  <p class="msg" th:if="${msg}" th:text="${msg}"></p>
+
+  <section><h2>Overview</h2>
+    <p th:text="|Doctors: ${#lists.size(doctors)}, Patients: ${patientCount}, Appointments: ${#lists.size(appts)}|"></p>
+  </section>
+
+  <section><h2>Add a doctor</h2>
+    <form method="post" action="/admin/doctors">
+      <input type="hidden" name="_csrf" th:value="${_csrf.token}">
+      <label>Full name<input name="name" required></label>
+      <label>Email<input name="email" type="email" autocomplete="off" required></label>
+      <label>Specialty<input name="specialty" required></label>
+      <label>Temporary password (8+)<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+      <button>Add doctor</button>
+    </form>
+  </section>
+
+  <section><h2>Doctors</h2>
+    <p th:if="${#lists.isEmpty(doctors)}">Nothing here yet.</p>
+    <div class="scroll"><table th:unless="${#lists.isEmpty(doctors)}">
+      <tr><th>Name</th><th>Specialty</th><th>Email</th><th></th></tr>
+      <tr th:each="d : ${doctors}">
+        <td th:text="${d.name}"></td><td th:text="${d.specialty}"></td><td th:text="${d.email}"></td>
+        <td><form method="post" action="/admin/remove">
+          <input type="hidden" name="_csrf" th:value="${_csrf.token}">
+          <input type="hidden" name="id" th:value="${d.id}">
+          <button>Remove doctor</button>
+        </form></td>
+      </tr>
+    </table></div>
+  </section>
+
+  <section><h2>Patients</h2>
+  <form method="get" action="/admin">
+    <input name="q" th:value="${q}" placeholder="Search name or email">
+    <button>Search</button>
+  </form>
+
+  <p th:if="${#lists.isEmpty(patients)}">No patients found.</p>
+  <div class="scroll"><table th:unless="${#lists.isEmpty(patients)}">
+    <tr><th>Name</th><th>Email</th><th>Phone</th></tr>
+    <tr th:each="p : ${patients}">
+      <td th:text="${p.name}"></td><td th:text="${p.email}"></td><td th:text="${p.phone}"></td>
+    </tr>
+  </table></div>
+
+  <p>
+    <a th:if="${patientPage.hasPrevious()}" th:href="@{/admin(q=${q},page=${patientPage.number - 1})}">Previous</a>
+    <span th:text="|Page ${patientPage.number + 1} of ${patientPage.totalPages == 0 ? 1 : patientPage.totalPages}|"></span>
+    <a th:if="${patientPage.hasNext()}" th:href="@{/admin(q=${q},page=${patientPage.number + 1})}">Next</a>
+  </p>
+</section>
+
+  <section><h2>Appointment reports</h2>
+    <p th:if="${#lists.isEmpty(appts)}">Nothing here yet.</p>
+    <div class="scroll"><table th:unless="${#lists.isEmpty(appts)}">
+      <tr><th>When</th><th>Patient</th><th>Doctor</th><th>Status</th><th>Report</th></tr>
+      <tr th:each="a : ${appts}">
+        <td th:text="${#dates.format(a.slot,'dd MMM yyyy, HH:mm')}"></td>
+        <td th:text="${a.patient}"></td><td th:text="${a.doctor}"></td><td th:text="${a.status}"></td>
+        <td><span th:text="${a.report}"></span>
+          <a th:if="${a.file_type}" th:href="@{/report/{id}(id=${a.id})}">Download file</a></td>
+      </tr>
+    </table></div>
+  </section>
+
+  <section><h2>Patient feedback</h2>
+    <p th:if="${#lists.isEmpty(feedback)}">Nothing here yet.</p>
+    <div class="scroll"><table th:unless="${#lists.isEmpty(feedback)}">
+      <tr><th>Patient</th><th>Message</th></tr>
+      <tr th:each="f : ${feedback}"><td th:text="${f.name}"></td><td th:text="${f.message}"></td></tr>
+    </table></div>
+  </section>
+
+  <section><h2>Change password</h2>
+    <form method="post" action="/admin/password">
+      <input type="hidden" name="_csrf" th:value="${_csrf.token}">
+      <label>Current password<input name="current" type="password" required></label>
+      <label>New password (8+)<input name="next" type="password" minlength="8" required></label>
+      <button>Change password</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>
