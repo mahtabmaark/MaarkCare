@@ -1,49 +1,173 @@
-# 🏥 MaarkCare: Hospital Management System
+# 🏥 MaarkCare – Hospital Management System
 
-![CI](https://github.com/mahtabmaark/MaarkCare/actions/workflows/ci.yml/badge.svg)
+![Java](https://img.shields.io/badge/Java-21%2B-orange)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-Powered-brightgreen)
+![MySQL](https://img.shields.io/badge/Database-MySQL-blue)
+![Maven](https://img.shields.io/badge/Build-Maven-red)
+![License](https://img.shields.io/badge/License-Not%20Specified-lightgrey)
 
-A role-based web application where patients, doctors and admins manage appointments and medical reports.
+[![CI](https://github.com/mahtabmaark/MaarkCare/actions/workflows/ci.yml/badge.svg)](https://github.com/mahtabmaark/MaarkCare/actions/workflows/ci.yml)
+
+MaarkCare is a role-based Hospital Management System developed using Java and Spring Boot. It helps patients, doctors, and administrators manage appointments, patient information, medical reports, and feedback through a web-based interface.
 
 ## ✨ Features
 
-| Role | What they can do |
+| Role | Features |
 |---|---|
-| Patient | Sign up, book and cancel appointments, download reports, send feedback |
-| Doctor | Set working hours, attend patients, write reports, upload PDF/JPG/PNG |
-| Admin | Add and remove doctors, search patients, view reports and feedback |
+| Patient | Sign up, book and cancel appointments, download medical reports, and submit feedback |
+| Doctor | Manage working hours, attend patients, create medical reports, and upload PDF/JPG/PNG files |
+| Admin | Add and remove doctors, search patients, view reports, and manage feedback |
 
-## 🛠 Tech Stack
+## 🛠 Technology Stack
 
-- Java 21, Spring Boot, Spring Security, Bean Validation
-- Thymeleaf, HTML, CSS
-- MySQL 8, JdbcTemplate, Spring Data JPA (patient search and pagination)
-- JUnit 5, Mockito, Maven, GitHub Actions
+**Backend**
+- Java 21+
+- Spring Boot
+- Spring Security
+- Spring MVC
+- Bean Validation
+- JdbcTemplate
+- Spring Data JPA
 
-## 🧱 Architecture
+**Frontend**
+- Thymeleaf
+- HTML5
+- CSS3
+
+**Database**
+- MySQL 8
+
+**Testing & Build**
+- JUnit 5
+- Mockito
+- Maven
+- GitHub Actions
+
+## 🧱 Application Architecture
 
 ```mermaid
 flowchart LR
-  B[Browser] --> S[Spring Security] --> C[Controllers]
-  C --> V[Services] --> R[Repositories] --> D[(MySQL)]
-  C --> T[Thymeleaf Views] --> B
-  C --> P[Patient Search Repository] --> D
+    B[Browser] --> S[Spring Security]
+    S --> C[Controllers]
+    C --> V[Services]
+    V --> R[Repositories]
+    R --> D[(MySQL)]
+    C --> T[Thymeleaf Views]
+    T --> B
+    C --> P[Patient Search Repository]
+    P --> D
 ```
 
 ## 🚀 Getting Started
 
-**Prerequisites:** JDK 21 or newer, Maven, MySQL 8
+### Prerequisites
 
-1. Clone the repository: `git clone https://github.com/mahtabmaark/MaarkCare.git`
-2. Set the environment variable `DB_PASSWORD` to your MySQL `root` password.
-3. Run `mvn spring-boot:run`
-4. Open http://localhost:8081
+Make sure you have installed:
 
-**First login:** `admin@hospital.local` / `admin123`. Change this password after logging in. You can also set `ADMIN_PASSWORD` before the first run.
+- JDK 21 or newer
+- Apache Maven
+- MySQL 8
+- Git
 
-## ✅ Tests
+### 1. Clone the Repository
 
-Run `mvn test`. Unit tests cover booking rules, report upload checks and user management.
+```bash
+git clone https://github.com/mahtabmaark/MaarkCare.git
+```
 
-## 🔒 Security
+### 2. Open the Project
 
-BCrypt password hashing, CSRF protection, role-based access control and server-side validation on signup and doctor forms.
+```bash
+cd MaarkCare
+```
+
+### 3. Configure the Database
+
+Create the required MySQL database and configure your database credentials using environment variables.
+
+Set your database password:
+
+```text
+DB_PASSWORD=your_mysql_password
+```
+
+If administrator credentials are configurable through the application:
+
+```text
+ADMIN_PASSWORD=your_secure_admin_password
+```
+
+Do not commit real passwords or other sensitive credentials to GitHub.
+
+### 4. Run the Application
+
+```bash
+mvn spring-boot:run
+```
+
+### 5. Open in Browser
+
+```text
+http://localhost:8081
+```
+
+## 🧪 Running Tests
+
+Execute the following command:
+
+```bash
+mvn test
+```
+
+The project includes JUnit 5 and Mockito tests for application services and business logic.
+
+## 🔒 Security Features
+
+- BCrypt password hashing
+- Spring Security authentication
+- Role-based access control
+- CSRF protection
+- Server-side input validation
+- Secure handling of uploaded medical reports
+
+## 📁 Project Structure
+
+```text
+MaarkCare/
+├── src/
+│   ├── main/
+│   │   ├── java/app/
+│   │   │   ├── config/
+│   │   │   ├── controller/
+│   │   │   ├── dto/
+│   │   │   ├── entity/
+│   │   │   ├── exception/
+│   │   │   ├── repository/
+│   │   │   └── service/
+│   │   └── resources/
+│   │       ├── static/
+│   │       ├── templates/
+│   │       ├── application.properties
+│   │       └── schema.sql
+│   └── test/
+├── pom.xml
+└── README.md
+```
+
+## 🔮 Future Enhancements
+
+- REST API development
+- Improved dashboard analytics
+- Enhanced appointment scheduling
+- Additional automated integration tests
+- Deployment to a cloud platform
+
+## 👨‍💻 Author
+
+**Mahtab**
+
+GitHub: [@mahtabmaark](https://github.com/mahtabmaark)
+
+---
+
+If you find this project useful, feel free to explore the repository and share your feedback.
